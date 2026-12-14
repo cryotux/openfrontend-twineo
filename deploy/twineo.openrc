@@ -1,0 +1,26 @@
+#!/sbin/openrc-run
+# OpenRC service for running twineo directly on a host (no Docker).
+#   sudo install -m 755 deploy/twineo.openrc /etc/init.d/twineo
+#   sudo rc-update add twineo default && sudo rc-service twineo start
+# Adjust directory and user below. Logs go to /var/log/twineo.log.
+
+name="twineo"
+description="Twineo (privacy-friendly Twitch frontend)"
+
+directory="/opt/twineo"
+command="/usr/bin/node"
+command_args="build/src/index.js"
+command_user="twineo:twineo"
+command_background=true
+pidfile="/run/${RC_SVCNAME}.pid"
+output_log="/var/log/twineo.log"
+error_log="/var/log/twineo.log"
+
+# set TRUST_PROXY=1 if a reverse proxy (nginx, Caddy) sits in front
+export PORT=3000
+export NODE_ENV=production
+# export TRUST_PROXY=1
+
+depend() {
+	need net
+}

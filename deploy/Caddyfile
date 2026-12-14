@@ -1,0 +1,19 @@
+{$DOMAIN} {
+	encode zstd gzip
+
+	# no access logs: twineo is meant to be private
+	log {
+		output discard
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	# websocket (chat) upgrades are handled automatically
+	reverse_proxy twineo:3000 {
+		# video segments are already compressed, don't buffer them
+		flush_interval -1
+	}
+}
