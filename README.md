@@ -14,7 +14,6 @@ Licensed under the **AGPL-3.0**, see [LICENSE](LICENSE).
 
 ## Screenshots
 
-_Demo data: a generated test stream and placeholder channels._
 
 ![Home](docs/screenshots/home.png)
 ![Player](docs/screenshots/player.png)
