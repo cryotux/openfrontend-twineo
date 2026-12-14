@@ -1,0 +1,39 @@
+# Public instance: twineo behind Caddy (automatic HTTPS).
+#   1. point your domain's DNS A/AAAA record at this server
+#   2. DOMAIN=twineo.example.com docker compose up -d --build
+services:
+    twineo:
+        build:
+            context: .
+            args:
+                # the "Source" link in the header (AGPL), set it to your repository
+                SOURCE_URL: ${SOURCE_URL:-https://codeberg.org/CloudyyUw/twineo}
+        restart: unless-stopped
+        environment:
+            TRUST_PROXY: '1' # Caddy is the only proxy in front
+            # RATE_API_PER_MIN: 180   # per-IP, see DEPLOY.md for all options
+            # RATE_PROXY_PER_MIN: 1500
+            # MAX_WS_PER_IP: 6
+            # HTTPS_PROXY: http://user:pass@host:port   # outbound proxy for Twitch requests
+        read_only: true
+        tmpfs: [/tmp]
+        cap_drop: [ALL]
+        security_opt: ['no-new-privileges:true']
+        mem_limit: 512m
+        expose: ['3000']
+
+    caddy:
+        image: caddy:2
+        restart: unless-stopped
+        depends_on: [twineo]
+        ports: ['80:80', '443:443']
+        environment:
+            DOMAIN: ${DOMAIN:?set DOMAIN, e.g. DOMAIN=twineo.example.com}
+        volumes:
+            - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+            - caddy_data:/data
+            - caddy_config:/config
+
+volumes:
+    caddy_data:
+    caddy_config:
